@@ -67,6 +67,10 @@ const draw = (world) => {
   dino.draw();
   obstacles.forEach((obstacle) => obstacle.draw());
 
+  if (world.gameOver) {
+    r.DrawText("GAME OVER", 400, 50, 40, r.RED);
+  }
+
   r.EndDrawing();
 };
 
