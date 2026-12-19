@@ -45,8 +45,11 @@ const update = (world) => {
 
   if (r.IsKeyPressed(r.KEY_UP) || r.IsKeyPressed(r.KEY_SPACE)) dino.jump();
   dino.update(dt, gravity);
+
   obstacles.forEach((obstacle) => obstacle.update(dt));
   generateObstacle(world);
+
+  world.obstacles = world.obstacles.filter((obstacle) => !obstacle.isOutside());
 };
 
 const draw = (world) => {
