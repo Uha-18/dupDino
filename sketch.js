@@ -2,6 +2,7 @@ const r = require("raylib");
 const { createGround } = require("./ground");
 const { createDino } = require("./dino");
 const { createObstacle } = require("./obstacles");
+const { isDinoColliding } = require("./collisionDetection");
 
 const running = () => {
   return !r.WindowShouldClose();
@@ -34,11 +35,13 @@ const setup = () => {
   world.ground = createGround(1000, 300);
   world.dino = createDino();
   world.obstacles = [];
+  world.gameOver = false;
 
   return world;
 };
 
 const update = (world) => {
+  if (world.gameOver) return;
   const { dino, obstacles } = world;
   const dt = r.GetFrameTime();
   const gravity = { x: 0, y: 1500 };
@@ -50,6 +53,9 @@ const update = (world) => {
   generateObstacle(world);
 
   world.obstacles = world.obstacles.filter((obstacle) => !obstacle.isOutside());
+  if (isDinoColliding(dino, obstacles)) {
+    world.gameOver = true;
+  }
 };
 
 const draw = (world) => {

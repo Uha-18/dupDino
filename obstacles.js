@@ -26,6 +26,9 @@ const createObstacle = function (ground, width, height, speed) {
     isOutside: function () {
       return rect.x + rect.width < 0;
     },
+    getRect: function () {
+      return rect;
+    },
   };
 };
 

@@ -35,6 +35,9 @@ const createDino = function () {
         isOnGround = true;
       }
     },
+    getRect: function () {
+      return rect;
+    },
   };
 };
 
