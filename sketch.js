@@ -1,6 +1,7 @@
 const r = require("raylib");
 const { createGround } = require("./ground");
 const { createDino } = require("./dino");
+const { createObstacle } = require("./obstacles");
 
 const running = () => {
   return !r.WindowShouldClose();
@@ -12,32 +13,50 @@ const initalizeWindow = ({ width, height, FPS }) => {
   r.SetTargetFPS(FPS);
 };
 
+const generateObstacle = (world) => {
+  const { obstacles, ground } = world;
+
+  const lastObstacle = obstacles[obstacles.length - 1];
+
+  if (!lastObstacle || lastObstacle.canGenerate()) {
+    const width = r.GetRandomValue(20, 35);
+    const height = r.GetRandomValue(25, 45);
+    const speed = 200;
+
+    obstacles.push(createObstacle(ground, width, height, speed));
+  }
+};
+
 const setup = () => {
   const world = {};
   world.screen = { width: 1000, height: 300, FPS: 60 };
   initalizeWindow(world.screen);
   world.ground = createGround(1000, 300);
   world.dino = createDino();
+  world.obstacles = [];
 
   return world;
 };
 
 const update = (world) => {
-  const { dino } = world;
+  const { dino, obstacles } = world;
   const dt = r.GetFrameTime();
   const gravity = { x: 0, y: 1500 };
 
   if (r.IsKeyPressed(r.KEY_UP) || r.IsKeyPressed(r.KEY_SPACE)) dino.jump();
   dino.update(dt, gravity);
+  obstacles.forEach((obstacle) => obstacle.update(dt));
+  generateObstacle(world);
 };
 
 const draw = (world) => {
-  const { ground, dino } = world;
+  const { ground, dino, obstacles } = world;
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
 
   ground.draw();
   dino.draw();
+  obstacles.forEach((obstacle) => obstacle.draw());
 
   r.EndDrawing();
 };
