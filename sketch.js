@@ -3,6 +3,7 @@ const { createGround } = require("./ground");
 const { createDino } = require("./dino");
 const { createObstacle } = require("./obstacles");
 const { isDinoColliding } = require("./collisionDetection");
+const { createScore } = require("./score");
 
 const running = () => {
   return !r.WindowShouldClose();
@@ -36,13 +37,15 @@ const setup = () => {
   world.dino = createDino();
   world.obstacles = [];
   world.gameOver = false;
+  world.score = createScore();
+  world.currentScore = 0;
 
   return world;
 };
 
 const update = (world) => {
   if (world.gameOver) return;
-  const { dino, obstacles } = world;
+  const { dino, obstacles, score } = world;
   const dt = r.GetFrameTime();
   const gravity = { x: 0, y: 1500 };
 
@@ -56,10 +59,11 @@ const update = (world) => {
   if (isDinoColliding(dino, obstacles)) {
     world.gameOver = true;
   }
+  world.currentScore = world.score.updateScore(world);
 };
 
 const draw = (world) => {
-  const { ground, dino, obstacles } = world;
+  const { ground, dino, obstacles, currentScore } = world;
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
 
@@ -70,6 +74,7 @@ const draw = (world) => {
   if (world.gameOver) {
     r.DrawText("GAME OVER", 400, 50, 40, r.RED);
   }
+  r.DrawText(`Score: ${currentScore}`, 50, 250, 20, r.BLACK);
 
   r.EndDrawing();
 };
