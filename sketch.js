@@ -4,6 +4,7 @@ const { createDino } = require("./dino");
 const { createObstacle } = require("./obstacles");
 const { isDinoColliding } = require("./collisionDetection");
 const { createScore } = require("./score");
+const { drawTexture } = require("./textures");
 
 const running = () => {
   return !r.WindowShouldClose();
@@ -39,12 +40,14 @@ const setup = () => {
   world.gameOver = false;
   world.score = createScore();
   world.currentScore = 0;
+  world.backGround = r.LoadTexture("background.png");
 
   return world;
 };
 
 const update = (world) => {
   if (world.gameOver) return;
+
   const { dino, obstacles, score } = world;
   const dt = r.GetFrameTime();
   const gravity = { x: 0, y: 1500 };
@@ -56,25 +59,27 @@ const update = (world) => {
   generateObstacle(world);
 
   world.obstacles = world.obstacles.filter((obstacle) => !obstacle.isOutside());
+
   if (isDinoColliding(dino, obstacles)) {
     world.gameOver = true;
   }
-  world.currentScore = world.score.updateScore(world);
+
+  world.currentScore = score.updateScore(world);
 };
 
 const draw = (world) => {
-  const { ground, dino, obstacles, currentScore } = world;
+  const { ground, dino, obstacles, currentScore, backGround } = world;
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
-
+  drawTexture(backGround);
   ground.draw();
   dino.draw();
   obstacles.forEach((obstacle) => obstacle.draw());
 
   if (world.gameOver) {
-    r.DrawText("GAME OVER", 400, 50, 40, r.RED);
+    r.DrawText("GAME OVER", 400, 70, 40, r.RED);
   }
-  r.DrawText(`Score: ${currentScore}`, 50, 250, 20, r.BLACK);
+  r.DrawText(`Score: ${currentScore}`, 50, 30, 20, r.BLACK);
 
   r.EndDrawing();
 };

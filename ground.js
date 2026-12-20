@@ -1,7 +1,7 @@
 const r = require("raylib");
 
 const createGround = function (width, height) {
-  const y = height * 0.66;
+  const y = height * 0.89;
   return {
     draw: function () {
       r.DrawLine(0, y, width, y, r.BLACK);

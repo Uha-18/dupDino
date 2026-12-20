@@ -1,5 +1,3 @@
-const { createDino } = require("./dino");
-const { createObstacle } = require("./obstacles");
 const createScore = () => {
   let score = 0;
 
