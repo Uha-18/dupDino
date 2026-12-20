@@ -34,13 +34,21 @@ const setup = () => {
   const world = {};
   world.screen = { width: 1000, height: 300, FPS: 60 };
   initalizeWindow(world.screen);
+  r.InitAudioDevice();
+
   world.ground = createGround(1000, 300);
   world.dino = createDino();
   world.obstacles = [];
   world.gameOver = false;
+
   world.score = createScore();
   world.currentScore = 0;
+
   world.backGround = r.LoadTexture("background.png");
+  world.draw = drawTexture();
+
+  world.jumpSound = r.LoadSound("jumpSound.wav");
+  world.endSound = r.LoadSound("endSound.wav");
 
   return world;
 };
@@ -48,11 +56,13 @@ const setup = () => {
 const update = (world) => {
   if (world.gameOver) return;
 
-  const { dino, obstacles, score } = world;
+  const { dino, obstacles, score, jumpSound, endSound } = world;
   const dt = r.GetFrameTime();
   const gravity = { x: 0, y: 1500 };
 
-  if (r.IsKeyPressed(r.KEY_UP) || r.IsKeyPressed(r.KEY_SPACE)) dino.jump();
+  if (r.IsKeyPressed(r.KEY_UP) || r.IsKeyPressed(r.KEY_SPACE)) {
+    (r.PlaySound(jumpSound), dino.jump());
+  }
   dino.update(dt, gravity);
 
   obstacles.forEach((obstacle) => obstacle.update(dt));
@@ -61,6 +71,7 @@ const update = (world) => {
   world.obstacles = world.obstacles.filter((obstacle) => !obstacle.isOutside());
 
   if (isDinoColliding(dino, obstacles)) {
+    r.PlaySound(endSound);
     world.gameOver = true;
   }
 
@@ -68,10 +79,10 @@ const update = (world) => {
 };
 
 const draw = (world) => {
-  const { ground, dino, obstacles, currentScore, backGround } = world;
+  const { ground, dino, obstacles, currentScore, draw } = world;
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
-  drawTexture(backGround);
+  draw.background(world.backGround);
   ground.draw();
   dino.draw();
   obstacles.forEach((obstacle) => obstacle.draw());
@@ -86,6 +97,8 @@ const draw = (world) => {
 
 const teardown = () => {
   r.CloseWindow();
+  r.UnloadTexture();
+  r.CloseAudioDevice();
 };
 
 module.exports = {
