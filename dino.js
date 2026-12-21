@@ -1,9 +1,10 @@
 const r = require("raylib");
 const { createGround } = require("./ground");
 
-const createDino = function () {
+const createDino = function (ground) {
   let isOnGround = true;
   const velocity = { x: 0, y: 0 };
+  // don't create another ground
   const dinoPos = createGround(r.GetScreenWidth(), r.GetScreenHeight());
   const { pointX, pointY } = dinoPos.pointAbove(30);
   const rect = {
@@ -29,6 +30,7 @@ const createDino = function () {
       velocity.y += gravity.y * dt;
       rect.y += velocity.y * dt;
 
+      // use ground isbelow
       if (rect.y >= pointY) {
         rect.y = pointY;
         velocity.y = 0;

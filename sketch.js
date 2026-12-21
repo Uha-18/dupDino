@@ -10,12 +10,13 @@ const running = () => {
   return !r.WindowShouldClose();
 };
 
-const initalizeWindow = ({ width, height, FPS }) => {
+const initWindow = ({ width, height, FPS }) => {
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(width, height, "dino");
   r.SetTargetFPS(FPS);
 };
 
+// use these functions in obstacle.js
 const generateObstacle = (world) => {
   const { obstacles, ground } = world;
 
@@ -30,25 +31,39 @@ const generateObstacle = (world) => {
   }
 };
 
+const createWorld = () => {
+  const screen = { width: 1000, height: 300, FPS: 60 };
+  const ground = createGround(1000, 300);
+  const dino = createDino();
+  const obstacles = [];
+  const gameOver = false;
+  const score = createScore();
+  const currentScore = 0;
+  const backGround = r.LoadTexture("background.png");
+  const draw = drawTexture();
+  const jumpSound = r.LoadSound("jumpSound.wav");
+  const endSound = r.LoadSound("endSound.wav");
+
+  return {
+    screen,
+    dino,
+    ground,
+    obstacles,
+    gameOver,
+    score,
+    currentScore,
+    backGround,
+    draw,
+    jumpSound,
+    endSound,
+  };
+};
+
 const setup = () => {
-  const world = {};
-  world.screen = { width: 1000, height: 300, FPS: 60 };
-  initalizeWindow(world.screen);
+  const world = createWorld();
+
+  initWindow(world.screen);
   r.InitAudioDevice();
-
-  world.ground = createGround(1000, 300);
-  world.dino = createDino();
-  world.obstacles = [];
-  world.gameOver = false;
-
-  world.score = createScore();
-  world.currentScore = 0;
-
-  world.backGround = r.LoadTexture("background.png");
-  world.draw = drawTexture();
-
-  world.jumpSound = r.LoadSound("jumpSound.wav");
-  world.endSound = r.LoadSound("endSound.wav");
 
   return world;
 };
@@ -61,7 +76,8 @@ const update = (world) => {
   const gravity = { x: 0, y: 1500 };
 
   if (r.IsKeyPressed(r.KEY_UP) || r.IsKeyPressed(r.KEY_SPACE)) {
-    (r.PlaySound(jumpSound), dino.jump());
+    r.PlaySound(jumpSound);
+    dino.jump();
   }
   dino.update(dt, gravity);
 
@@ -80,12 +96,15 @@ const update = (world) => {
 
 const draw = (world) => {
   const { ground, dino, obstacles, currentScore, draw } = world;
+
   r.BeginDrawing();
   r.ClearBackground(r.RAYWHITE);
+
   draw.background(world.backGround);
   ground.draw();
   dino.draw();
   obstacles.forEach((obstacle) => obstacle.draw());
+  // obstacles.draw();
 
   if (world.gameOver) {
     r.DrawText("GAME OVER", 400, 70, 40, r.RED);
@@ -95,9 +114,12 @@ const draw = (world) => {
   r.EndDrawing();
 };
 
-const teardown = () => {
+const teardown = (world) => {
+  const { endSound, jumpSound, backGround } = world;
   r.CloseWindow();
-  r.UnloadTexture();
+  r.UnloadTexture(backGround);
+  r.UnloadSound(endSound);
+  r.UnloadSound(jumpSound);
   r.CloseAudioDevice();
 };
 

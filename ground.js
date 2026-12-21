@@ -6,8 +6,9 @@ const createGround = function (width, height) {
     draw: function () {
       r.DrawLine(0, y, width, y, r.BLACK);
     },
+
     pointAbove: function (length) {
-      const pointX = width * 0.08;
+      const pointX = width * 0.08; // don't send x
       const pointY = y - length;
 
       return { pointX, pointY };

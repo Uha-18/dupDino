@@ -1,5 +1,6 @@
 const r = require("raylib");
 
+// use create obstacles
 const createObstacle = function (ground, width, height, speed) {
   const { pointY } = ground.pointAbove(0);
 
@@ -20,12 +21,15 @@ const createObstacle = function (ground, width, height, speed) {
     update: function (dt) {
       rect.x += velocity.x * dt;
     },
+
     canGenerate: function () {
       return rect.x < 650;
     },
+
     isOutside: function () {
       return rect.x + rect.width < 0;
     },
+
     getRect: function () {
       return rect;
     },
